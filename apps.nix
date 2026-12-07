@@ -16,17 +16,15 @@ pkgs: {
   deployVeles = {
     type = "app";
     program = toString (pkgs.writeShellScript "deployVeles" ''
-      export NIX_SSHOPTS=-t
       nixos-rebuild -L switch --flake .#veles --target-host veles \
-                              --use-remote-sudo --print-build-logs
+                              --ask-sudo-password --print-build-logs
     '');
   };
   deployKhors = {
     type = "app";
     program = toString (pkgs.writeShellScript "deployKhors" ''
-      export NIX_SSHOPTS=-t
       nixos-rebuild -L switch --flake .#khors --target-host khors \
-                              --use-remote-sudo --print-build-logs
+                              --ask-sudo-password --print-build-logs
     '');
   };
 }
