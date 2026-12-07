@@ -132,7 +132,7 @@
 
     stumpwm = {
       flake = false;
-      url = "github:stumpwm/stumpwm/24.11";
+      url = "github:stumpwm/stumpwm/26.11";
     };
   };
 

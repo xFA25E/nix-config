@@ -944,16 +944,16 @@
     "stumpwm": {
       "flake": false,
       "locked": {
-        "lastModified": 1729346255,
-        "narHash": "sha256-Ba2HcAmNcZvnqU0jpLTxsBe8L+4aHbO/oM4Bp/IYEC0=",
+        "lastModified": 1795824289,
+        "narHash": "sha256-bDqHZXQiDO6dodoMaYlqbJRKafDOjE7VHBnxC0miEi0=",
         "owner": "stumpwm",
         "repo": "stumpwm",
-        "rev": "20d839f2ddfdfd25a8460152bc5dc45a9354e773",
+        "rev": "fc0632e83f4b63b93f47cdd81d5b0bb230fbfc97",
         "type": "github"
       },
       "original": {
         "owner": "stumpwm",
-        "ref": "24.11",
+        "ref": "26.11",
         "repo": "stumpwm",
         "type": "github"
       }

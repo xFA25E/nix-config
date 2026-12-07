@@ -13,9 +13,26 @@
   withSlynk ? false,
   SDL2,
   SDL2_ttf,
-  libffi,
+  applyPatches,
 }: let
   l = lib // builtins;
+
+  allNativeLibs = root: let
+    closure = l.genericClosure {
+      startSet = [
+        {
+          key = root.drvPath;
+          drv = root;
+        }
+      ];
+      operator = x:
+        map (d: {
+          key = d.drvPath;
+          drv = d;
+        }) (x.drv.lispLibs or []);
+    };
+  in
+    l.unique (l.concatMap (x: x.drv.nativeLibs or []) closure);
 
   slynk = sbcl.buildASDFSystem {
     inherit (emacs.pkgs.sly) version src;
@@ -37,8 +54,8 @@
   stumpwm = sbcl.buildASDFSystem {
     inherit src;
     pname = "stumpwm";
-    version = "24.11";
-    lispLibs = l.attrsets.attrVals ["alexandria" "cl-ppcre" "clx"] sbcl.pkgs;
+    version = "26.11";
+    lispLibs = l.attrsets.attrVals ["alexandria" "cl-ppcre" "clx" "dbus"] sbcl.pkgs;
     systems = ["dynamic-mixins-swm" "stumpwm"];
   };
 
@@ -98,7 +115,7 @@ in
       cat "${load-stumpwm}" >./load-stumpwm.lisp
     '';
     postInstall = ''
-      wrapProgram $out/bin/stumpwm --prefix LD_LIBRARY_PATH : "${lib.strings.makeLibraryPath [SDL2 SDL2_ttf libffi]}"
+      wrapProgram $out/bin/stumpwm --prefix LD_LIBRARY_PATH : "${lib.strings.makeLibraryPath (allNativeLibs swm-config)}"
     '';
     dontStrip = true;
   }
