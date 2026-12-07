@@ -4,6 +4,7 @@
   lib,
   modulesPath,
   username,
+  pkgs,
   ...
 }: {
   imports = [
@@ -148,6 +149,11 @@
     nginx = {
       enable = true;
       virtualHosts.${config.mailserver.fqdn}.enableACME = true;
+    };
+
+    postgresql = {
+      dataDir = "/var/lib/postgresql/${config.services.postgresql.package.psqlSchema}";
+      package = pkgs.postgresql_18;
     };
 
     syncthing.enable = true;
