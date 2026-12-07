@@ -104,4 +104,5 @@
   };
   programs.virt-manager.enable = true;
   users.users.${username}.extraGroups = ["libvirtd"];
+  hardware.graphics.enable32Bit = true;
 }

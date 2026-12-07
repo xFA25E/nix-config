@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  osConfig,
   ...
 }: {
   imports = [
@@ -42,6 +43,20 @@
 
     info.enable = true;
     jq.enable = true;
+
+    lutris = {
+      enable = true;
+      defaultWinePackage = pkgs.proton-ge-bin;
+      protonPackages = [pkgs.proton-ge-bin];
+      steamPackage = osConfig.programs.steam.package;
+      winePackages = [pkgs.wineWow64Packages.full];
+      extraPackages = with pkgs; [mangohud winetricks gamescope umu-launcher];
+      runners.wine.settings.runner = {
+        d3d_extras = false;
+        dxvk = false;
+      };
+    };
+
     man.generateCaches = true;
     mbsync.enable = true;
 
