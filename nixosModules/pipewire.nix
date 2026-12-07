@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   # boot.kernelParams = ["usbcore.autosuspend=-1"];
-  environment.systemPackages = [pkgs.rnnoise pkgs.qpwgraph];
+  environment.systemPackages = [pkgs.rnnoise pkgs.qpwgraph pkgs.pipewire.jack];
 
   services.pipewire = {
     alsa = {
@@ -59,7 +59,6 @@
       ];
     };
 
-    jack.enable = true;
     pulse.enable = true;
   };
 

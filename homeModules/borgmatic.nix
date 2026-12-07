@@ -147,27 +147,32 @@ in {
       enable = true;
       backups = {
         svarog = {
-          consistency.checks = [
-            {
-              name = "repository";
-              frequency = "2 weeks";
-            }
-            {
-              name = "archives";
-              frequency = "4 weeks";
-            }
-            {
-              name = "data";
-              frequency = "6 weeks";
-            }
-            {
-              name = "extract";
-              frequency = "6 weeks";
-            }
-          ];
+          settings = {
+            checks = [
+              {
+                name = "repository";
+                frequency = "2 weeks";
+              }
+              {
+                name = "archives";
+                frequency = "4 weeks";
+              }
+              {
+                name = "data";
+                frequency = "6 weeks";
+              }
+              {
+                name = "extract";
+                frequency = "6 weeks";
+              }
+            ];
 
-          location = {
-            excludeHomeManagerSymlinks = true;
+            encryption_passcommand = "${pkgs.pass}/bin/pass show other/backup-local";
+
+            keep_daily = 7;
+            keep_monthly = 12;
+            keep_weekly = 4;
+
             repositories = [
               {
                 label = "svarog";
@@ -175,7 +180,7 @@ in {
               }
             ];
 
-            sourceDirectories = [
+            source_directories = [
               "~/Documents"
               "~/Downloads"
               "~/Music"
@@ -196,14 +201,8 @@ in {
             ];
           };
 
-          retention = {
-            keepDaily = 7;
-            keepWeekly = 4;
-            keepMonthly = 12;
-          };
-
-          storage = {
-            encryptionPasscommand = "${pkgs.pass}/bin/pass show other/backup-local";
+          location = {
+            excludeHomeManagerSymlinks = true;
           };
         };
       };

@@ -15,14 +15,6 @@
       url = "github:nix-community/emacs-overlay";
     };
 
-    epkg-abbrev-hook = {
-      inputs = {
-        emacs-overlay.follows = "emacs-overlay";
-        nixpkgs.follows = "nixpkgs";
-      };
-      url = "github:xFA25E/abbrev-hook";
-    };
-
     epkg-amded = {
       inputs = {
         emacs-overlay.follows = "emacs-overlay";
@@ -50,7 +42,10 @@
     epkg-dired-tags = {
       inputs = {
         emacs-overlay.follows = "emacs-overlay";
-        epkg-xattr.follows = "epkg-xattr";
+        epkg-xattr.inputs = {
+          emacs-overlay.follows = "emacs-overlay";
+          nixpkgs.follows = "nixpkgs";
+        };
         nixpkgs.follows = "nixpkgs";
       };
 
@@ -76,19 +71,14 @@
     epkg-tempo-extra = {
       inputs = {
         emacs-overlay.follows = "emacs-overlay";
-        epkg-abbrev-hook.follows = "epkg-abbrev-hook";
+        epkg-abbrev-hook.inputs = {
+          emacs-overlay.follows = "emacs-overlay";
+          nixpkgs.follows = "nixpkgs";
+        };
         nixpkgs.follows = "nixpkgs";
       };
 
       url = "github:xFA25E/tempo-extra";
-    };
-
-    epkg-xattr = {
-      inputs = {
-        emacs-overlay.follows = "emacs-overlay";
-        nixpkgs.follows = "nixpkgs";
-      };
-      url = "github:xFA25E/xattr";
     };
 
     fu.url = "github:numtide/flake-utils";
@@ -105,12 +95,12 @@
 
     home-manager = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
     };
 
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     nix-colors.url = "github:Misterio77/nix-colors";
@@ -132,7 +122,7 @@
 
     simple-nixos-mailserver = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
+      url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.11";
     };
 
     sincere-blog = {
@@ -159,6 +149,13 @@
         inputs.self.overlays.default
 
         inputs.sharry.overlays.default
+        inputs.epkg-amded.overlays.default
+        inputs.epkg-cyrillic-dvorak-im.overlays.default
+        inputs.epkg-dired-atool-transient.overlays.default
+        inputs.epkg-dired-tags.overlays.default
+        inputs.epkg-pueue.overlays.default
+        inputs.epkg-rx-widget.overlays.default
+        inputs.epkg-tempo-extra.overlays.default
       ];
     };
   in {

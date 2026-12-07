@@ -7,8 +7,10 @@
 in {
   programs.notmuch = {
     enable = true;
-    new.tags = ["new"];
-    search.excludeTags = ["trash" "spam" "deleted"];
+    settings = {
+      new.tags = ["new"];
+      search.exclude_tags = ["trash" "spam" "deleted"];
+    };
     hooks = {
       preNew = ''
         export PATH="${pkgs.findutils}/bin''${PATH:+:}$PATH"

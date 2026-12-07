@@ -83,7 +83,7 @@ in {
 
     grobi = {
       enable = true;
-      rules = [
+      settings.rules = [
         {
           name = "Veles Dual Monitor Luca House";
           outputs_connected = ["eDP-1" "HDMI-2-ACR-1018-1094779835-G247HL-T0VEE0018540"];

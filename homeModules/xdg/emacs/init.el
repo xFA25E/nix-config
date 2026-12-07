@@ -87,6 +87,7 @@
   (abbrev-suggest t))
 
 (use-package abbrev-hook
+  :ensure t
   :vc (:url "https://github.com/xFA25E/abbrev-hook" :rev :newest)
   :bind ("C-z" . abbrev-hook-call))
 
@@ -135,6 +136,7 @@
         ("M-f M-z" . affe-find)))
 
 (use-package amded
+  :ensure t
   :vc (:url "https://github.com/xFA25E/amded" :rev :newest)
   :custom (amded-editable-tags '("album" "artist" "genre" "track-number" "track-title" "year")))
 
@@ -515,6 +517,7 @@ For EDIT-COMMAND see `recompile'."
         ("c u" . customize-unsaved)))
 
 (use-package cyrillic-dvorak-im
+  :ensure t
   :vc (:url "https://github.com/xFA25E/cyrillic-dvorak-im" :rev :newest)
   :demand t)
 
@@ -577,6 +580,7 @@ For EDIT-COMMAND see `recompile'."
   :custom (dired-listing-switches "-lFAvh"))
 
 (use-package dired-atool-transient
+  :ensure t
   :vc (:url "https://github.com/xFA25E/dired-atool-transient" :rev :newest)
   :after dired
   :bind
@@ -596,6 +600,7 @@ For EDIT-COMMAND see `recompile'."
   (dired-create-destination-dirs 'ask))
 
 (use-package dired-tags
+  :ensure t
   :vc (:url "https://github.com/xFA25E/dired-tags" :rev :newest)
   :after dired
   :bind (:map dired-mode-map ("C-c C-t" . dired-tags-prefix-map)))
@@ -2187,6 +2192,7 @@ build."
 (use-package rust-ts-mode :mode (rx ".rs" eos))
 
 (use-package rx-widget
+  :ensure t
   :vc (:url "https://github.com/xFA25E/rx-widget" :rev :newest)
   :after wid-edit
   :demand t
@@ -2444,6 +2450,7 @@ ARG as in `move-beginning-of-line'."
         ("M-a" . tempo-backward-mark)))
 
 (use-package tempo-extra
+  :ensure t
   :vc (:url "https://github.com/xFA25E/tempo-extra" :rev :newest)
   :after csharp-mode
   :init
@@ -2551,31 +2558,37 @@ For ELEMENT see `tempo-define-template'."
         "    }" >))))
 
 (use-package tempo-extra
+  :ensure t
   :vc (:url "https://github.com/xFA25E/tempo-extra" :rev :newest)
   :after elisp-mode
   :init (require 'tempo-extra-elisp))
 
 (use-package tempo-extra
+  :ensure t
   :vc (:url "https://github.com/xFA25E/tempo-extra" :rev :newest)
   :after js
   :init (require 'tempo-extra-js))
 
 (use-package tempo-extra
+  :ensure t
   :vc (:url "https://github.com/xFA25E/tempo-extra" :rev :newest)
   :after lisp-mode
   :init (require 'tempo-extra-lisp))
 
 (use-package tempo-extra
+  :ensure t
   :vc (:url "https://github.com/xFA25E/tempo-extra" :rev :newest)
   :after nix-mode
   :init (require 'tempo-extra-nix))
 
 (use-package tempo-extra
+  :ensure t
   :vc (:url "https://github.com/xFA25E/tempo-extra" :rev :newest)
   :after org
   :init (require 'tempo-extra-org))
 
 (use-package tempo-extra
+  :ensure t
   :vc (:url "https://github.com/xFA25E/tempo-extra" :rev :newest)
   :after nix-ts-mode
   :init
@@ -2846,7 +2859,9 @@ For ELEMENT see `tempo-define-template'."
       (:filter-args (args) prefix-prompt)
     (cons (concat "WE " (car args)) (cdr args))))
 
-(use-package xattr :vc (:url "https://github.com/xFA25E/xattr" :rev :newest))
+(use-package xattr
+  :ensure t
+  :vc (:url "https://github.com/xFA25E/xattr" :rev :newest))
 
 (use-package xref
   :bind

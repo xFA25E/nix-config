@@ -8,17 +8,7 @@
     package = pkgs.emacsWithPackagesFromUsePackage {
       config = ./../xdg/emacs/init.el;
       package = pkgs.emacs;
-      extraEmacsPackages = epkgs:
-        [epkgs.treesit-grammars.with-all-grammars]
-        ++ map (flake: inputs."epkg-${flake}".packages.${pkgs.stdenv.hostPlatform.system}.default) [
-          "amded"
-          "cyrillic-dvorak-im"
-          "dired-atool-transient"
-          "dired-tags"
-          "pueue"
-          "rx-widget"
-          "tempo-extra"
-        ];
+      extraEmacsPackages = epkgs: [epkgs.treesit-grammars.with-all-grammars];
 
       override = efinal: eprev: {
         envrc = let
@@ -112,6 +102,20 @@
           #       hash = "sha256-+rwVmrN4A4GY8oI3GiuMXq8JUyd0gT1oqdMA6NtTpnU=";
           #     }
           #   ];
+        });
+
+        sly-quicklisp = eprev.sly-quicklisp.overrideAttrs ({
+          patches ? [],
+          prePatch ? "",
+          ...
+        }: {
+          prePatch =
+            prePatch
+            + ''
+              substituteInPlace sly-quicklisp-autoloads.el --replace-fail \
+                '--- automatically extracted autoloads' \
+                '--- automatically extracted autoloads -*- lexical-binding: t -*-'
+            '';
         });
 
         transmission = eprev.transmission.overrideAttrs ({patches ? [], ...}: {
