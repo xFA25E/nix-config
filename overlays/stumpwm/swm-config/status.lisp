@@ -13,12 +13,11 @@
       (list :percentage percentage :state (make-keyword state) :time time))))
 
 (defun brightness ()
-  (flet ((read-number-from-pathspec (pathspec)
-           (when-let ((directory (directory pathspec)))
-             (parse-integer (read-file-string (first directory)) :junk-allowed t))))
-    (when-let ((brightness (read-number-from-pathspec #p"/sys/class/backlight/*/brightness"))
-               (max-brightness (read-number-from-pathspec #p"/sys/class/backlight/*/max_brightness")))
-      (round (* (/ brightness max-brightness) 100)))))
+  (flet ((read-brightness (operation)
+           (let ((output (run-program (list "brightnessctl" operation) :output :string :ignore-error-status t)))
+             (re:register-groups-bind ((#'parse-integer brightness)) ("^([0-9]+)" output :sharedp t)
+               brightness))))
+    (round (* (/ (read-brightness "get") (read-brightness "max")) 100))))
 
 (defun alsa ()
   (let ((output (run-program '("amixer" "sget" "Master") :output :string :ignore-error-status t)))

@@ -16,4 +16,4 @@
                (:file "status")
                (:file "commands" :depends-on ("status"))
                (:file "bindings" :depends-on ("commands" "timers" "pass"))
-               (:file "config" :depends-on ("reverse-im"))))
+               (:file "config" :depends-on ("reverse-im" "timers" "bindings"))))

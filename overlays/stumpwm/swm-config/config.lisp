@@ -22,6 +22,7 @@
   (launch-program '("systemctl" "--user" "start" "random-background.service"))
   (swm-config.reverse-im:init)
   (swm-config.timers:init)
+  (swm-config.bindings:init)
 
   (setf swm:*window-format* "[ %m%30t ]")
   (setf swm:*mode-line-highlight-template* "^[^09~A^]")

@@ -12,15 +12,11 @@
            #:hardware
            #:clipboard-type
            #:timer-add-work-block
-           #:mpd
-           #:mpd-interactive
-           #:exit-mpd-interactive
+           ;; #:mpd
+           ;; #:mpd-interactive
+           ;; #:exit-mpd-interactive
            #:brightness
-           #:brightness-interactive
-           #:exit-brightness-interactive
            #:alsa
-           #:alsa-interactive
-           #:exit-alsa-interactive
            #:main-menu
            #:*main-menu*))
 (in-package #:swm-config.commands)
@@ -54,15 +50,6 @@
     (when selectp (push "--select" arguments))
     (ensure-directories-exist screenshot-pathname)
     (launch-program (cons "scrot" arguments))))
-
-(swm:defcommand covid-19-italy () ()
-  (let* ((json (run-program '("curl" "https://corona-stats.online/Italy?format=json") :output '(:string :stripped t) :ignore-error-status t))
-         (data (first (gethash "data" (jojo:parse json :as :hash-table)))))
-    (swm:message "COVID-19 Italy~%~@?~%~@?~%~@?~%~@?~%"
-                 "    Cases: ~:D" (gethash "cases" data)
-                 "Recovered: ~:D" (gethash "recovered" data)
-                 "   Deaths: ~:D" (gethash "deaths" data)
-                 "   Active: ~:D" (gethash "active" data))))
 
 (swm:defcommand hardware () ()
   (let-match ((mounts (re:all-matches-as-strings
@@ -102,60 +89,54 @@
     (swm-config.timers:timer-add work-block-name work-end)
     (swm-config.timers:timer-add work-block-pause-name work-pause-end)))
 
-;;; INTERACTIVE CONTROLLERS
+;; ;;; INTERACTIVE CONTROLLERS
 
-(defmacro define-interactive-controller (name command format-string format-arguments keys-and-args)
-  (let ((name-interactive (format-symbol t "~A-INTERACTIVE" name)))
-    (with-gensyms (arguments timer)
-      `(progn
-         (swm:defcommand ,name (&optional ,arguments) ((:rest))
-           (when ,arguments
-             (run-program (list* ,@command (re:split " " ,arguments)) :ignore-error-status t))
-           (swm:message "~?~%~:{[~A]~6T~A~%~}" ,format-string ,format-arguments ',keys-and-args))
-         (let ((,timer nil))
-           (swm:define-interactive-keymap ,name-interactive
-               (:on-enter (lambda () (setf ,timer (swm:run-with-timer 0.1 1 #',name)))
-                :on-exit (lambda () (swm:cancel-timer ,timer)))
-             ,@(mapcar (lambda-match
-                         ((or (list _ args key) (list key args))
-                          `((swm:kbd ,key) ,(format nil "~(~A~) ~A" name args))))
-                       keys-and-args)))))))
+;; (defmacro define-interactive-controller (name command format-string format-arguments keys-and-args)
+;;   (let ((name-interactive (format-symbol t "~A-INTERACTIVE" name)))
+;;     (with-gensyms (arguments timer)
+;;       `(progn
+;;          (swm:defcommand ,name (&optional ,arguments) ((:rest))
+;;            (when ,arguments
+;;              (run-program (list* ,@command (re:split " " ,arguments)) :ignore-error-status t))
+;;            (swm:message "~?~%~:{[~A]~6T~A~%~}" ,format-string ,format-arguments ',keys-and-args))
+;;          (let ((,timer nil))
+;;            (swm:define-interactive-keymap ,name-interactive
+;;                (:on-enter (lambda () (setf ,timer (swm:run-with-timer 0.1 1 #',name)))
+;;                 :on-exit (lambda () (swm:cancel-timer ,timer)))
+;;              ,@(mapcar (lambda-match
+;;                          ((or (list _ args key) (list key args))
+;;                           `((swm:kbd ,key) ,(format nil "~(~A~) ~A" name args))))
+;;                        keys-and-args)))))))
 
-(define-interactive-controller mpd ("mpc" "-q")
-  "~A" (list (run-program '("mpc") :output :string :ignore-error-status t))
-  (("<" "prev" "less")
-   (">" "next" "greater")
-   ("t" "toggle")
-   ("n" "volume -10")
-   ("p" "volume +10")
-   ("f" "seek +00:00:10")
-   ("b" "seek -00:00:10")
-   ("F" "seek +00:01:00")
-   ("B" "seek -00:01:00")
-   ("r" "repeat")
-   ("z" "random")
-   ("Z" "shuffle")
-   ("c" "consume")
-   ("." "single")
-   ("N" "volume -1")
-   ("P" "volume +1")))
+;; (define-interactive-controller mpd ("mpc" "-q")
+;;   "~A" (list (run-program '("mpc") :output :string :ignore-error-status t))
+;;   (("<" "prev" "less")
+;;    (">" "next" "greater")
+;;    ("t" "toggle")
+;;    ("n" "volume -10")
+;;    ("p" "volume +10")
+;;    ("f" "seek +00:00:10")
+;;    ("b" "seek -00:00:10")
+;;    ("F" "seek +00:01:00")
+;;    ("B" "seek -00:01:00")
+;;    ("r" "repeat")
+;;    ("z" "random")
+;;    ("Z" "shuffle")
+;;    ("c" "consume")
+;;    ("." "single")
+;;    ("N" "volume -1")
+;;    ("P" "volume +1")))
 
-(define-interactive-controller brightness ("brightnessctl" "set")
-  "Brightness ~D" (list (status:brightness))
-  (("N"   "1%-")
-   ("n"   "10%-")
-   ("M-n" "40%-")
-   ("P"   "+1%")
-   ("p"   "+10%")
-   ("M-p" "+40%")))
+(swm:defcommand brightness (&optional arguments) ((:rest))
+  (when arguments
+    (run-program (list* "brightnessctl" "set" (re:split " " arguments)) :ignore-error-status t))
+  (swm:message "Brightness ~D" (status:brightness)))
 
-(define-interactive-controller alsa ("amixer" "sset" "Master")
-  "Alsa ~A ~A" (let-match (((plist :volume volume :state state) (status:alsa))) (list volume state))
-  (("t" "toggle")
-   ("N" "1%-")
-   ("n" "10%-")
-   ("P" "1%+")
-   ("p" "10%+")))
+(swm:defcommand alsa (&optional arguments) ((:rest))
+  (when arguments
+    (run-program (list* "amixer" "sset" "Master" (re:split " " arguments)) :ignore-error-status t))
+  (let-match (((plist :volume volume :state state) (status:alsa)))
+    (swm:message "Alsa ~A ~A" volume state)))
 
 ;;; MAIN MENU
 
