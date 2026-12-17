@@ -2258,9 +2258,14 @@ Remove duplicates.  Remove inexistent files from
 (use-package shell
   :bind
   (:map mode-specific-map
-        ("s" . shell)
+        ("s" . shell-always)
         ("l" . shell-list))
   :config
+  (defun shell-always ()
+    "Run `shell' by always creating a new buffer."
+    (interactive)
+    (shell (get-buffer-create (generate-new-buffer-name "*shell*"))))
+
   (defun shell-list (&optional other-window-p)
     "Open shell buffers in ibuffer.
 `OTHER-WINDOW-P' is like in `ibuffer'."
