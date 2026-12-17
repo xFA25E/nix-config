@@ -23,6 +23,7 @@
     inputs.self.nixosModules.zsa
     inputs.self.nixosModules.ollama
     inputs.self.nixosModules.sshd
+    inputs.self.nixosModules.khors-tunnel
   ];
 
   boot = {
@@ -105,4 +106,9 @@
   programs.virt-manager.enable = true;
   users.users.${username}.extraGroups = ["libvirtd"];
   hardware.graphics.enable32Bit = true;
+
+  services.khors-tunnel = {
+    enable = true;
+    remotePort = 2222;
+  };
 }

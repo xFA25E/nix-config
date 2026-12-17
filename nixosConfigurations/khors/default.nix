@@ -23,6 +23,7 @@
     ./immich.nix
 
     ./borg.nix
+    ./tunnel.nix
   ];
 
   age.secrets = {
