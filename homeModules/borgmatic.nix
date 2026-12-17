@@ -6,6 +6,7 @@
   ...
 }: let
   isSvarog = osConfig != null && osConfig.networking.hostName == "svarog";
+  pass = config.programs.password-store.package;
 in {
   config = lib.mkIf isSvarog {
     systemd.user = {
@@ -44,7 +45,7 @@ in {
             ExecStart = let
               khorsBackupScript = pkgs.writeShellScript "khors-backup-script" ''
                 set -o pipefail
-                ${pkgs.pass}/bin/pass show other/backup-khors | ${pkgs.openssh}/bin/ssh -T \
+                ${pass}/bin/pass show other/backup-khors | ${pkgs.openssh}/bin/ssh -T \
                   -i "$HOME/.ssh/id_ed25519_backup-trigger" \
                   -o IdentitiesOnly=yes \
                   -o BatchMode=yes \
@@ -71,7 +72,7 @@ in {
           };
           Service = {
             Type = "oneshot";
-            Environment = ["PATH=${lib.makeBinPath [pkgs.borgbackup pkgs.pass pkgs.coreutils]}"];
+            Environment = ["PATH=${lib.makeBinPath [pkgs.borgbackup pass pkgs.coreutils]}"];
             ExecStartPre = "${pkgs.coreutils}/bin/sleep 3m";
             ExecStart = let
               khorsMaintenanceYaml = pkgs.writeText "khors-maintenance.yaml" (lib.generators.toYAML {} {
@@ -81,7 +82,7 @@ in {
                     path = "/mnt/backup-local/khors-repo";
                   }
                 ];
-                encryption_passcommand = "${pkgs.pass}/bin/pass show other/backup-khors";
+                encryption_passcommand = "${pass}/bin/pass show other/backup-khors";
                 match_archives = "khors-*";
                 keep_daily = 7;
                 keep_weekly = 4;
@@ -167,7 +168,7 @@ in {
               }
             ];
 
-            encryption_passcommand = "${pkgs.pass}/bin/pass show other/backup-local";
+            encryption_passcommand = "${pass}/bin/pass show other/backup-local";
 
             keep_daily = 7;
             keep_monthly = 12;
