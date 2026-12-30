@@ -74,6 +74,19 @@ in {
       };
       Install.WantedBy = ["default.target"];
     };
+
+    "fortivpn@" = {
+      Unit.Description = "FortiVPN (%I)";
+      Service = {
+        Restart = "on-failure";
+        RestartSec = 5;
+        ExecStart = "${pkgs.fortivpn}/bin/fortivpn-pass %I";
+        Environment = [
+          "SUDO_ASKPASS=${pkgs.sudo_askpass}/bin/sudo_askpass"
+          # "PATH=/run/wrappers/bin" # for setuid sudo on NixOS
+        ];
+      };
+    };
   };
 
   xsession = {

@@ -45,6 +45,7 @@ inputs: {
     ytdlmp = callPackage ./ytdlmp.nix {};
     ytdlp = callPackage ./ytdlp.nix {};
 
+    fortivpn = callPackage ./fortivpn.nix {};
     # mahogany = callPackage ./mahogany.nix {};
   };
 }

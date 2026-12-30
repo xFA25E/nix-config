@@ -37,6 +37,7 @@
     filename_put_duration
     flameshot
     format_seconds
+    fortivpn
     ghostscript
     gimp
     go-mtpfs
