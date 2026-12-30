@@ -28,6 +28,19 @@
     inputs.self.nixosModules.avahi
 
     ./virt.nix
+
+    {
+      services.sunshine = {
+        enable = true;
+        autoStart = true;
+        openFirewall = true;
+        package = pkgs.sunshine.override {cudaSupport = true;};
+        settings = {
+          capture = "x11";
+          encoder = "nvenc";
+        };
+      };
+    }
   ];
 
   boot = {

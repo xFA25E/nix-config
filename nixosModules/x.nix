@@ -15,7 +15,7 @@
       enable = true;
       xkb = {
         layout = "us,ru";
-        options = "ctrl:swapcaps,grp:shifts_toggle";
+        options = "ctrl:nocaps,grp:shifts_toggle";
         variant = "dvorak,ruu";
       };
       displayManager.startx.enable = true;

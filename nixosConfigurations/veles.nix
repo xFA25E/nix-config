@@ -18,6 +18,14 @@
     inputs.self.nixosModules.podman
     inputs.self.nixosModules.wireguard
     inputs.self.nixosModules.avahi
+
+    {
+      hardware.graphics = {
+        enable = true;
+        extraPackages = [pkgs.intel-media-driver];
+      };
+      environment.systemPackages = [pkgs.moonlight-qt];
+    }
   ];
 
   boot = {
