@@ -12,4 +12,6 @@
   x = import ./x.nix;
   zsa = import ./zsa.nix;
   khors-tunnel = import ./khors-tunnel.nix;
+  wireguard = import ./wireguard.nix;
+  avahi = import ./avahi.nix;
 }

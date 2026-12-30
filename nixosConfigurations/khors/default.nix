@@ -13,8 +13,10 @@
     "${modulesPath}/profiles/qemu-guest.nix"
     inputs.self.nixosModules.base
     inputs.self.nixosModules.sshd
+    inputs.self.nixosModules.wireguard
 
     ./sharry.nix
+    ./syncthing.nix
     ./syncthing-relay.nix
     ./webhooktest.nix
 
@@ -156,8 +158,6 @@
       dataDir = "/var/lib/postgresql/${config.services.postgresql.package.psqlSchema}";
       package = pkgs.postgresql_18;
     };
-
-    syncthing.enable = true;
 
     udev.extraRules = ''
       ATTR{address}=="52:54:82:2c:a4:90", NAME="enp3s0"

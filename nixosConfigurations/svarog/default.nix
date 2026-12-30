@@ -24,6 +24,10 @@
     inputs.self.nixosModules.ollama
     inputs.self.nixosModules.sshd
     inputs.self.nixosModules.khors-tunnel
+    inputs.self.nixosModules.wireguard
+    inputs.self.nixosModules.avahi
+
+    ./virt.nix
   ];
 
   boot = {
@@ -91,21 +95,10 @@
 
     teamviewer.enable = true;
 
-    xserver.deviceSection = ''
-      Option "ConnectedMonitor" "HDMI-0, DP-0"
-    '';
+    # xserver.deviceSection = ''
+    #   Option "ConnectedMonitor" "HDMI-0, DP-0"
+    # '';
   };
-
-  virtualisation.libvirtd = {
-    enable = true;
-    qemu = {
-      swtpm.enable = true;
-      vhostUserPackages = [pkgs.virtiofsd];
-    };
-  };
-  programs.virt-manager.enable = true;
-  users.users.${username}.extraGroups = ["libvirtd"];
-  hardware.graphics.enable32Bit = true;
 
   services.khors-tunnel = {
     enable = true;

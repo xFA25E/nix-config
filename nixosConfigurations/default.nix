@@ -9,6 +9,6 @@ inputs: system: pkgs: let
 in {
   khors = mkNixos ./khors;
   stribog = mkNixos ./stribog.nix;
-  svarog = mkNixos ./svarog.nix;
+  svarog = mkNixos ./svarog;
   veles = mkNixos ./veles.nix;
 }

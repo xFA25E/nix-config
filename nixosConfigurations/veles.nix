@@ -16,6 +16,8 @@
     inputs.self.nixosModules.x
     inputs.self.nixosModules.sshd
     inputs.self.nixosModules.podman
+    inputs.self.nixosModules.wireguard
+    inputs.self.nixosModules.avahi
   ];
 
   boot = {
@@ -89,4 +91,31 @@
 
   swapDevices = [{device = "/swap/swapfile";}];
   system.stateVersion = "24.11";
+
+  programs.virt-manager.enable = true;
+  environment.systemPackages = let
+    vmIp = "192.168.122.192";
+    rdpUser = "root";
+
+    win11 = pkgs.writeShellApplication {
+      name = "win11";
+      runtimeInputs = with pkgs; [openssh freerdp];
+      text = ''
+        ssh svarog virsh -c qemu:///system start win11 2>/dev/null || true
+
+        echo "waiting for Windows..."
+        ssh svarog "until timeout 1 bash -c '</dev/tcp/${vmIp}/3389' 2>/dev/null; do sleep 2; done"
+
+        xfreerdp /v:svarog /u:${rdpUser} /dynamic-resolution /network:auto "$@"
+      '';
+    };
+
+    win11-off = pkgs.writeShellApplication {
+      name = "win11-off";
+      runtimeInputs = [pkgs.openssh];
+      text = ''
+        ssh svarog virsh -c qemu:///system shutdown win11
+      '';
+    };
+  in [win11 win11-off];
 }
