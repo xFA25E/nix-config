@@ -9,6 +9,8 @@
   pass = config.programs.password-store.package;
 in {
   config = lib.mkIf isSvarog {
+    home.packages = [pkgs.borgbackup];
+
     systemd.user = {
       sockets.khors-borg = {
         Unit.Description = "borg serve socket for VPS pull backup";
