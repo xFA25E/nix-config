@@ -1932,7 +1932,7 @@ build."
               (cdr (nth 3 (get 'completion-styles 'custom-type)))
               :test #'equal)
   :custom
-  (orderless-component-separator 'orderless-escapable-split-on-space)
+  (orderless-component-separator 'orderless-escapable-split)
   (orderless-matching-styles '(orderless-regexp orderless-literal orderless-prefixes)))
 
 (use-package org
