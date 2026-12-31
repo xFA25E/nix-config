@@ -78,6 +78,7 @@ in {
       GTK_IM_MODULE = "ibus";
       LESSHISFILE = "/dev/null";
       MAILDIR = config.accounts.email.maildirBasePath;
+      MOZ_USE_XINPUT2 = "0";
       MPD_PORT = "6600";
       NPM_CONFIG_USERCONFIG = "${config.xdg.configHome}/npm/npmrc";
       QT_IM_MODULE = "ibus";

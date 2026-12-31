@@ -14,9 +14,6 @@
   (:export #:pass-edit #:pass-type #:pass-insert #:pass-otp #:pass-menu))
 (in-package #:swm-config.pass)
 
-(defun my-window-send-string (string)
-  (run-program `("xdotool" "type" "--clearmodifiers" ,string)))
-
 (defun store-directory ()
   (or (getenv-absolute-directory "PASSWORD_STORE_DIR")
       (merge-pathnames #p".password-store/" (user-homedir-pathname))))
@@ -69,12 +66,12 @@
       (match (swm:select-from-menu (swm:current-screen) menu "Pass type field: ")
          ((list _ :autotype)
          (when-let ((value (second (assoc "login" menu :test #'string=))))
-           (my-window-send-string value)
-           (my-window-send-string (string #\tab)))
+           (swm:window-send-string value)
+           (swm:window-send-string (string #\tab)))
          (when-let ((value (second (assoc "password" menu :test #'string=))))
-           (my-window-send-string value)))
+           (swm:window-send-string value)))
         ((list _ value)
-         (my-window-send-string value))))))
+         (swm:window-send-string value))))))
 
 (swm:defcommand pass-insert () ()
   (when-let ((entry (swm:completing-read (swm:current-screen) "Pass insert: " (list-entries))))
@@ -83,7 +80,7 @@
 
 (swm:defcommand pass-otp (pass) ((:pass "Pass otp: "))
   (with-running-gpg-agent
-    (my-window-send-string (run-program `("pass" "otp" ,pass) :output :string :ignore-error-status t))))
+    (swm:window-send-string (run-program `("pass" "otp" ,pass) :output :string :ignore-error-status t))))
 
 (swm:defcommand pass-menu () ()
   (let ((menu '(("type" "pass-type")

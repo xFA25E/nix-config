@@ -111,7 +111,6 @@
     wormhole-william
     xclip
     xdg-user-dirs
-    xdotool
     xkb-switch
     xterm
     xz
