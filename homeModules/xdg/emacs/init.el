@@ -2256,29 +2256,133 @@ Remove duplicates.  Remove inexistent files from
   :init (setf (alist-get 'sh-mode major-mode-remap-alist) 'bash-ts-mode))
 
 (use-package shell
-  :bind
-  (:map mode-specific-map
-        ("s" . shell-always)
-        ("l" . shell-list))
+  :bind (:map mode-specific-map ("s" . shell-switch))
   :config
-  (defun shell-always ()
-    "Run `shell' by always creating a new buffer."
-    (interactive)
-    (shell (get-buffer-create (generate-new-buffer-name "*shell*"))))
+  ;; -*- lexical-binding: t; -*-   (must be the first line of the file)
+  (require 'embark)
+  (require 'shell)
+  (require 'project)
+  (require 'seq)
+  (require 'subr-x)
+  (require 'consult)
 
-  (defun shell-list (&optional other-window-p)
-    "Open shell buffers in ibuffer.
-`OTHER-WINDOW-P' is like in `ibuffer'."
+  (defconst shell-switch--new "+ new shell here")
+  (defconst shell-switch--new-in "+ new shell in directory…")
+
+  (defun shell-switch--preview ()
+    "Like the `consult-buffer' preview, ignoring non-buffer candidates."
+    (let ((preview (consult--buffer-preview)))
+      (lambda (action cand)
+        (funcall preview action (and cand (get-buffer cand))))))
+
+  (defun shell-switch--dir (dir)
+    (file-name-as-directory (expand-file-name dir)))
+
+  (defun shell-switch--project (dir)
+    "Return the project of DIR, without opening remote connections."
+    (when (or (not (file-remote-p dir))
+              (file-remote-p dir nil t))
+      (project-current nil dir)))
+
+  (defun shell-switch--new-name ()
+    "Return an unused buffer name based on host and directory."
+    (let* ((host (or (file-remote-p default-directory 'host) "local"))
+           (path (directory-file-name
+                  (or (file-remote-p default-directory 'localname)
+                      (abbreviate-file-name default-directory))))
+           (leaf (file-name-nondirectory path)))
+      (generate-new-buffer-name
+       (format "*sh %s:%s*" host (if (string-empty-p leaf) "/" leaf)))))
+
+  (defun shell-switch--open (dir)
+    "Open a new shell in DIR."
+    (let* ((default-directory (shell-switch--dir dir))
+           (buf (get-buffer-create (shell-switch--new-name))))
+      (shell buf)))
+
+  (defun shell-switch--buffers ()
+    "Shell buffers, most recent first, without the current one."
+    (seq-filter
+     (lambda (b)
+       (and (not (eq b (current-buffer)))
+            (not (string-prefix-p "*Async Shell Command" (buffer-name b)))
+            (with-current-buffer b (derived-mode-p 'shell-mode))))
+     (buffer-list)))
+
+  (defun shell-switch--entry (buf here current-root)
+    "Return (NAME RANK GROUP) for BUF."
+    (let* ((name (buffer-name buf))
+           (dir (buffer-local-value 'default-directory buf)))
+      (if (not (comint-check-proc buf))
+          (list name 4 "Dead (RET restarts)")
+        (if-let* ((pr (shell-switch--project dir)))
+            (let ((current (equal (shell-switch--dir (project-root pr))
+                                  current-root)))
+              (list name (if current 0 2)
+                    (format "%s: %s  %s"
+                            (if current "Current project" "Project")
+                            (project-name pr)
+                            (abbreviate-file-name (project-root pr)))))
+          (if (equal (shell-switch--dir dir) here)
+              (list name 1 "Here")
+            (list name 3 (format "Host: %s"
+                                 (or (file-remote-p dir 'host) "local"))))))))
+
+  (defun shell-switch--annotate (name)
+    (when-let* ((buf (get-buffer name)))
+      (with-current-buffer buf
+        (concat
+         (propertize " " 'display '(space :align-to 35))
+         (or (file-remote-p default-directory 'localname)
+             (abbreviate-file-name default-directory))
+         (when (and comint-input-ring (not (ring-empty-p comint-input-ring)))
+           (concat "  last: " (ring-ref comint-input-ring 0)))))))
+
+  (defun shell-switch--read ()
+    "Read a shell buffer name or one of the \"new\" actions."
+    (let* ((here (shell-switch--dir default-directory))
+           (pr (shell-switch--project default-directory))
+           (root (and pr (shell-switch--dir (project-root pr))))
+           (entries
+            (seq-sort-by
+             #'cadr #'<
+             (append
+              (mapcar (lambda (b) (shell-switch--entry b here root))
+                      (shell-switch--buffers))
+              (list (list shell-switch--new 1 "Here")
+                    (list shell-switch--new-in 1 "Here"))))))
+      (consult--read
+       (mapcar #'car entries)
+       :prompt "Shell: "
+       :category 'shell-switch
+       :sort nil
+       :require-match nil
+       :group (lambda (cand transform)
+                (if transform cand (nth 2 (assoc cand entries))))
+       :annotate #'shell-switch--annotate
+       :state (shell-switch--preview))))
+
+  (defun shell-switch (&optional new)
+    "Restart, switch to, or create a shell.
+In a dead shell buffer, restart it.  With prefix argument NEW,
+always create a new shell here."
     (interactive "P")
-    (let ((buffer-name "*Shells-List*"))
-      (ibuffer other-window-p buffer-name `((mode . shell-mode)) nil nil
-               '(("Project shells" (name . "-shell\\*\\'"))
-                 ("Shells" (name . "\\`\\*shell\\*"))
-                 ("Async shell commands" (name . "\\`\\*Async Shell Command\\*")))
-               '((mark " " (name 40 50 :left :elide) " " filename-and-process)))
-      (with-current-buffer buffer-name
-        (setq-local ibuffer-use-header-line nil)
-        (hl-line-mode t)))))
+    (cond
+     (new (shell-switch--open default-directory))
+     ((and (derived-mode-p 'shell-mode)
+           (not (comint-check-proc (current-buffer))))
+      (shell (current-buffer)))
+     (t (let ((choice (shell-switch--read)))
+          (cond
+           ((equal choice shell-switch--new)
+            (shell-switch--open default-directory))
+           ((equal choice shell-switch--new-in)
+            (shell-switch--open
+             (read-directory-name "Shell in: " nil nil t)))
+           ((get-buffer choice) (shell choice))
+           (t (shell (format "*sh %s*" choice))))))))
+
+  (add-to-list 'embark-keymap-alist '(shell-switch . embark-buffer-map)))
 
 (use-package shr
   :custom
@@ -2657,7 +2761,8 @@ For ELEMENT see `tempo-define-template'."
      "/run/current-system/sw/bin"
      'tramp-own-remote-path
      tramp-remote-path)
-    :test #'equal))
+    :test #'equal
+    :from-end t))
 
   (customize-set-variable
    'tramp-remote-process-environment
